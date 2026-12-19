@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday, Mia 🌸</title>
+<meta name="description" content="A garden of flowers for Mia's 32nd birthday.">
+<meta property="og:title" content="Happy 32nd Birthday, Mia 🌸">
+<meta property="og:description" content="A little garden, grown just for you.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden;background:#07041a;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .msg{position:fixed;left:0;right:0;top:7vh;text-align:center;pointer-events:none;color:#fff;
+       font-family:'Cormorant Garamond',serif;user-select:none;padding:0 16px}
+  .hb{font-family:'Great Vibes',cursive;font-size:clamp(34px,6.5vw,78px);line-height:1.1;
+      color:#ffe3ec;text-shadow:0 0 18px rgba(255,120,170,.55),0 0 40px rgba(255,80,140,.35);
+      opacity:0;animation:rise 2.2s ease forwards .6s}
+  .name{font-family:'Great Vibes',cursive;font-size:clamp(80px,17vw,200px);line-height:1;margin-top:-.05em;
+        background:linear-gradient(100deg,#ffd6e5 10%,#ff8fb6 40%,#ffe9a8 60%,#ff9fc4 90%);background-size:200% 100%;
+        -webkit-background-clip:text;background-clip:text;color:transparent;
+        filter:drop-shadow(0 0 22px rgba(255,110,160,.5));
+        opacity:0;animation:rise 2.4s ease forwards 1.8s, shimmer 6s linear infinite}
+  .sub{font-size:clamp(16px,2.4vw,24px);letter-spacing:.35em;color:#f4d9ff;opacity:0;
+       animation:rise 2s ease forwards 3.4s;text-transform:uppercase}
+  .wish{font-style:italic;font-size:clamp(17px,2.6vw,27px);color:#ffeef5;margin-top:1.1em;opacity:0;
+        text-shadow:0 0 12px rgba(0,0,0,.6);animation:rise 2.5s ease forwards 7.5s}
+  .hint{position:fixed;bottom:14px;left:0;right:0;text-align:center;font-family:'Cormorant Garamond',serif;
+        font-size:15px;color:rgba(255,255,255,.55);letter-spacing:.12em;pointer-events:none;opacity:0;
+        animation:rise 2s ease forwards 10s}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes shimmer{to{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="msg">
+  <div class="hb">Happy 32<sup style="font-size:.45em">nd</sup> Birthday</div>
+  <div class="name">Mia</div>
+  <div class="sub">20 · 12</div>
+  <div class="wish">May your year bloom as beautifully as you do.</div>
+</div>
+<div class="hint">tap anywhere to grow a flower for Mia ✿</div>
+
+<script>
+(() => {
+const cvs = document.getElementById('c');
+const ctx = cvs.getContext('2d');
+let W, H, DPR, T0 = performance.now();
+let flowers = [], stars = [], flies = [], falling = [], grass = [];
+
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[(Math.random() * a.length) | 0];
+const clamp = v => Math.max(0, Math.min(1, v));
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const easeBack = t => { const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+
+// ---------- flower species ----------
+const SPECIES = [
+  { kind:'rose',   layers:[{n:5,len:1,w:.78},{n:5,len:.82,w:.8},{n:5,len:.62,w:.82},{n:4,len:.42,w:.85}],
+    cols:[['#4a0518','#b3123a','#ff5f86'],['#5c0a2a','#d42a5b','#ff9ab5'],['#6b0d0d','#c81e1e','#ff7b6b']],
+    center:'rose', squash:.78 },
+  { kind:'peony',  layers:[{n:8,len:1,w:.62},{n:8,len:.8,w:.66},{n:7,len:.58,w:.7}],
+    cols:[['#a3325f','#ff8fb6','#ffe3ee'],['#9c4a8f','#e9a3e0','#fff0fb'],['#b8476b','#ffb1c8','#fff4f2']],
+    center:'gold', squash:.8 },
+  { kind:'daisy',  layers:[{n:20,len:1,w:.2},{n:18,len:.85,w:.2}],
+    cols:[['#c9b8d8','#f7f2ff','#ffffff'],['#e0a6c3','#ffe0ee','#fff8fb']],
+    center:'seeds', centerCol:['#7a4a00','#f5b301','#ffd84d'], squash:.72 },
+  { kind:'sunny',  layers:[{n:16,len:1,w:.28},{n:14,len:.82,w:.3}],
+    cols:[['#b34700','#ff9d00','#ffe066'],['#a0270f','#ff6a3d','#ffc38a']],
+    center:'seeds', centerCol:['#2b1300','#5c2e0a','#8a4b14'], squash:.75 },
+  { kind:'iris',   layers:[{n:6,len:1,w:.5},{n:6,len:.7,w:.5}],
+    cols:[['#20126b','#5b3fd9','#c9b8ff'],['#3b0f6b','#8a4bd9','#e6c8ff'],['#0f3a6b','#3f8ad9','#c8e6ff']],
+    center:'gold', squash:.74 },
+];
+
+// ---------- setup ----------
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cvs.width = W * DPR; cvs.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  build();
+}
+
+function makeFlower(x, delay, depth) {
+  const sp = pick(SPECIES);
+  const s = Math.max(Math.min(W, H * 1.2), 600);
+  const h = rand(.28, .55) * H * (0.75 + depth * 0.35);
+  return {
+    sp, x, depth, delay,
+    cols: pick(sp.cols),
+    h: Math.min(h, H * 0.6),
+    r: rand(.045, .07) * s * (0.65 + depth * 0.45) * (sp.kind === 'daisy' ? 0.9 : 1),
+    lean: rand(-.12, .12) * H * 0.4,
+    phase: rand(0, 6.28),
+    rot: rand(0, 6.28),
+    tilt: rand(-.25, .25),
+    leaves: Array.from({ length: 2 + (Math.random() * 2 | 0) }, (_, i) => ({
+      s: rand(.15, .6), side: i % 2 ? 1 : -1, size: rand(.6, 1)
+    })),
+  };
+}
+
+function build() {
+  flowers = [];
+  const count = Math.round(Math.max(9, Math.min(22, W / 70)));
+  for (let i = 0; i < count; i++) {
+    const depth = rand(0, 1);
+    const x = (i + rand(.15, .85)) / count * W;
+    flowers.push(makeFlower(x, 1.0 + i * 0.25 + rand(0, 1.2) - depth * 0.3, depth));
+  }
+  flowers.sort((a, b) => a.depth - b.depth);
+
+  stars = Array.from({ length: Math.round(W * H / 4500) }, () => ({
+    x: rand(0, W), y: rand(0, H * .75), r: rand(.3, 1.4), p: rand(0, 6.28), sp: rand(.5, 2)
+  }));
+  flies = Array.from({ length: 26 }, () => ({
+    x: rand(0, W), y: rand(H * .3, H), vx: rand(-.3, .3), vy: rand(-.3, .3), p: rand(0, 6.28), hue: pick([45, 330, 300, 55])
+  }));
+  grass = Array.from({ length: Math.round(W / 4) }, () => ({
+    x: rand(-10, W + 10), h: rand(18, 70), w: rand(1.2, 3), lean: rand(-12, 12), p: rand(0, 6.28),
+    c: `hsl(${rand(120, 150)},${rand(35, 60)}%,${rand(12, 26)}%)`
+  }));
+}
+
+// ---------- drawing ----------
+function background(t) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#07041a'); g.addColorStop(.45, '#1b0b3a'); g.addColorStop(.8, '#3a1248'); g.addColorStop(1, '#16071f');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  // soft moon glow
+  const mg = ctx.createRadialGradient(W * .82, H * .18, 0, W * .82, H * .18, Math.min(W, H) * .35);
+  mg.addColorStop(0, 'rgba(255,220,240,.35)'); mg.addColorStop(.12, 'rgba(255,200,230,.12)'); mg.addColorStop(1, 'rgba(255,200,230,0)');
+  ctx.fillStyle = mg; ctx.fillRect(0, 0, W, H);
+
+  for (const s of stars) {
+    const a = .35 + .65 * Math.abs(Math.sin(t * s.sp + s.p));
+    ctx.globalAlpha = a; ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function petalPath(len, w, notch) {
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(w, -len * .18, w * 1.05, -len * .8, notch ? w * .18 : 0, -len);
+  if (notch) ctx.quadraticCurveTo(0, -len * .9, -w * .18, -len);
+  ctx.bezierCurveTo(-w * 1.05, -len * .8, -w, -len * .18, 0, 0);
+}
+
+function drawHead(f, b, t) {
+  const sp = f.sp, R = f.r;
+  // glow behind the bloom
+  if (b > .05) {
+    const gg = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.9);
+    gg.addColorStop(0, hexA(f.cols[2], .28 * b)); gg.addColorStop(1, hexA(f.cols[2], 0));
+    ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, 0, R * 1.9, 0, 6.283); ctx.fill();
+  }
+  ctx.save();
+  ctx.scale(1, sp.squash);
+  sp.layers.forEach((L, li) => {
+    const lb = clamp(b * 1.35 - li * .12);
+    if (lb <= 0) return;
+    const e = easeBack(lb);
+    const len = R * L.len * (.25 + .75 * e);
+    const w = len * L.w * (.55 + .45 * e);
+    const grad = ctx.createLinearGradient(0, 0, 0, -len);
+    grad.addColorStop(0, f.cols[0]); grad.addColorStop(.5, f.cols[1]); grad.addColorStop(1, f.cols[2]);
+    const off = f.rot + li * (Math.PI / L.n) + Math.sin(t * .6 + f.phase) * .03;
+    for (let i = 0; i < L.n; i++) {
+      ctx.save();
+      ctx.rotate(off + i * 6.2832 / L.n);
+      petalPath(len, w, sp.kind === 'peony' || sp.kind === 'rose');
+      ctx.fillStyle = grad; ctx.fill();
+      ctx.lineWidth = .8; ctx.strokeStyle = 'rgba(40,0,20,.25)'; ctx.stroke();
+      // vein highlight
+      ctx.beginPath(); ctx.moveTo(0, -len * .1); ctx.quadraticCurveTo(w * .1, -len * .5, 0, -len * .85);
+      ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = Math.max(.6, w * .06); ctx.stroke();
+      ctx.restore();
+    }
+  });
+
+  const cb = clamp(b * 1.2 - .2);
+  if (cb > 0) {
+    const cr = R * (sp.center === 'seeds' ? .32 : .18) * easeOut(cb);
+    if (sp.center === 'rose') {
+      const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, cr * 1.4);
+      rg.addColorStop(0, f.cols[0]); rg.addColorStop(1, f.cols[1]);
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, cr * 1.4, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = hexA(f.cols[0], .9); ctx.lineWidth = Math.max(.8, R * .025);
+      ctx.beginPath();
+      for (let a = 0; a < 14; a += .2) { const rr = cr * 1.3 * (a / 14); ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      ctx.stroke();
+    } else if (sp.center === 'seeds') {
+      const c = sp.centerCol;
+      const rg = ctx.createRadialGradient(-cr * .3, -cr * .3, 0, 0, 0, cr);
+      rg.addColorStop(0, c[2]); rg.addColorStop(.6, c[1]); rg.addColorStop(1, c[0]);
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, cr, 0, 6.283); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,.28)';
+      const n = 55;
+      for (let i = 0; i < n; i++) {
+        const rr = Math.sqrt(i / n) * cr * .9, a = i * 2.39996;
+        ctx.beginPath(); ctx.arc(Math.cos(a) * rr, Math.sin(a) * rr, cr * .045, 0, 6.283); ctx.fill();
+      }
+    } else {
+      const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, cr);
+      rg.addColorStop(0, '#fff6c2'); rg.addColorStop(.5, '#ffcf3f'); rg.addColorStop(1, 'rgba(200,120,0,0)');
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, cr, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#fff1a6';
+      for (let i = 0; i < 12; i++) {
+        const a = i * .5236 + f.rot;
+        ctx.beginPath(); ctx.arc(Math.cos(a) * cr * .7, Math.sin(a) * cr * .7, cr * .1, 0, 6.283); ctx.fill();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+function leaf(len, w) {
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(len * .45, -w, len, 0);
+  ctx.quadraticCurveTo(len * .45, w * .6, 0, 0);
+}
+
+function drawFlower(f, t) {
+  const age = t - f.delay;
+  if (age <= 0) return;
+  const g = easeOut(clamp(age / 2.4));
+  const b = clamp((age - 2.0) / 2.6);
+  const sway = Math.sin(t * .8 + f.phase) * f.h * .025 + Math.sin(t * 1.9 + f.phase) * f.h * .006;
+  const gx = f.x, gy = H + 6;
+  const hx = gx + (f.lean + sway) * g, hy = gy - f.h * g;
+  const cx = gx + f.lean * .15, cy = gy - f.h * g * .5;
+
+  // stem
+  const sg = ctx.createLinearGradient(gx, gy, hx, hy);
+  sg.addColorStop(0, '#0e3b1c'); sg.addColorStop(1, '#3f8f45');
+  ctx.strokeStyle = sg; ctx.lineCap = 'round';
+  ctx.lineWidth = Math.max(2, f.r * .1);
+  ctx.beginPath(); ctx.moveTo(gx, gy); ctx.quadraticCurveTo(cx, cy, hx, hy); ctx.stroke();
+
+  // leaves
+  for (const L of f.leaves) {
+    const s = L.s, u = 1 - s;
+    const px = u * u * gx + 2 * u * s * cx + s * s * hx;
+    const py = u * u * gy + 2 * u * s * cy + s * s * hy;
+    const lg = clamp((age - .5 - s) / 1.4);
+    if (lg <= 0) continue;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(L.side > 0 ? -.6 + Math.sin(t + f.phase) * .05 : Math.PI + .6 + Math.sin(t + f.phase) * .05);
+    if (L.side < 0) ctx.scale(1, -1);
+    const ll = f.r * 1.5 * L.size * easeOut(lg);
+    const lgr = ctx.createLinearGradient(0, 0, ll, 0);
+    lgr.addColorStop(0, '#13512a'); lgr.addColorStop(1, '#5fb862');
+    leaf(ll, ll * .35); ctx.fillStyle = lgr; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(ll * .9, 0);
+    ctx.strokeStyle = 'rgba(200,255,200,.2)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+  }
+
+  // bud / head
+  ctx.save();
+  ctx.translate(hx, hy);
+  ctx.rotate(f.tilt + sway * .004);
+  if (b <= 0) {
+    const br = f.r * .22 * g;
+    const bg = ctx.createRadialGradient(0, -br * .3, 0, 0, 0, br * 1.3);
+    bg.addColorStop(0, f.cols[1]); bg.addColorStop(1, '#2d6b34');
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(0, -br * .4, br * .75, br * 1.2, 0, 0, 6.283); ctx.fill();
+  } else {
+    drawHead(f, b, t);
+  }
+  ctx.restore();
+
+  // once fully open, sometimes shed a petal
+  if (b >= 1 && Math.random() < .0016) spawnPetal(hx, hy, f.cols);
+}
+
+function spawnPetal(x, y, cols) {
+  falling.push({ x, y, vx: rand(-.4, .6), vy: rand(.25, .7), r: rand(5, 10), a: rand(0, 6.28), va: rand(-.03, .03),
+                 flip: rand(0, 6.28), vf: rand(.03, .07), col: pick([cols[1], cols[2]]), life: 1 });
+}
+
+function drawFalling(t) {
+  for (let i = falling.length - 1; i >= 0; i--) {
+    const p = falling[i];
+    p.x += p.vx + Math.sin(t * 1.3 + p.flip) * .5; p.y += p.vy; p.a += p.va; p.flip += p.vf;
+    if (p.y > H + 20) { falling.splice(i, 1); continue; }
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.scale(1, Math.cos(p.flip));
+    ctx.fillStyle = p.col; ctx.globalAlpha = .9;
+    ctx.beginPath(); ctx.ellipse(0, 0, p.r * .55, p.r, 0, 0, 6.283); ctx.fill();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawGrass(t) {
+  ctx.lineCap = 'round';
+  for (const g of grass) {
+    const sw = Math.sin(t * 1.1 + g.p + g.x * .01) * 5;
+    ctx.strokeStyle = g.c; ctx.lineWidth = g.w;
+    ctx.beginPath(); ctx.moveTo(g.x, H + 4);
+    ctx.quadraticCurveTo(g.x + g.lean * .3, H - g.h * .5, g.x + g.lean + sw, H - g.h); ctx.stroke();
+  }
+}
+
+function drawFlies(t) {
+  ctx.globalCompositeOperation = 'lighter';
+  for (const f of flies) {
+    f.vx += rand(-.04, .04); f.vy += rand(-.04, .04);
+    f.vx *= .98; f.vy *= .98;
+    f.x += f.vx; f.y += f.vy;
+    if (f.x < 0) f.x = W; if (f.x > W) f.x = 0; if (f.y < H * .2) f.vy += .05; if (f.y > H) f.vy -= .05;
+    const a = .35 + .65 * Math.max(0, Math.sin(t * 1.7 + f.p));
+    const r = 14;
+    const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+    g.addColorStop(0, `hsla(${f.hue},100%,85%,${a})`); g.addColorStop(.25, `hsla(${f.hue},100%,65%,${a * .45})`);
+    g.addColorStop(1, `hsla(${f.hue},100%,50%,0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, 6.283); ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+function hexA(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+// ---------- loop ----------
+function frame(now) {
+  const t = (now - T0) / 1000;
+  background(t);
+
+  // back row, then a little haze for depth, then front row
+  const mid = flowers.findIndex(f => f.depth > .5);
+  const split = mid === -1 ? flowers.length : mid;
+  for (let i = 0; i < split; i++) drawFlower(flowers[i], t);
+  const haze = ctx.createLinearGradient(0, H * .4, 0, H);
+  haze.addColorStop(0, 'rgba(40,12,60,0)'); haze.addColorStop(1, 'rgba(40,12,60,.35)');
+  ctx.fillStyle = haze; ctx.fillRect(0, 0, W, H);
+  for (let i = split; i < flowers.length; i++) drawFlower(flowers[i], t);
+
+  drawGrass(t);
+  drawFalling(t);
+  drawFlies(t);
+
+  if (t > 8 && Math.random() < .03) spawnPetal(rand(0, W), -10, pick(flowers).cols);
+
+  requestAnimationFrame(frame);
+}
+
+// tap / click to plant a new flower
+addEventListener('pointerdown', e => {
+  const t = (performance.now() - T0) / 1000;
+  const f = makeFlower(e.clientX, t - 0.2, rand(.55, 1));
+  f.h = Math.max(60, Math.min(H * .6, H - e.clientY));
+  flowers.push(f);
+  flowers.sort((a, b) => a.depth - b.depth);
+  if (flowers.length > 60) flowers.splice(flowers.indexOf(flowers.reduce((o, x) => x.delay < o.delay ? x : o)), 1);
+  for (let i = 0; i < 8; i++) spawnPetal(e.clientX, e.clientY, f.cols);
+});
+
+addEventListener('resize', resize);
+resize();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
