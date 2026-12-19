@@ -1,0 +1,26 @@
+name: Switch off the page
+
+on:
+  schedule:
+    - cron: '0 0 30 12 *'   # 30.12. at 01:00 Sarajevo time
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  expire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace the page with an empty one
+        run: |
+          printf '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>404</title></head><body style="background:#000"></body></html>\n' > index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Page switched off" && git push || echo "already off"
+      - name: Rebuild GitHub Pages
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+        env:
+          GH_TOKEN: ${{ github.token }}

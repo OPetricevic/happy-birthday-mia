@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<script>
+  // The page switches itself off after 30.12.2026 (Sarajevo time).
+  window.EXPIRED = Date.now() >= Date.parse('2026-12-30T00:00:00+01:00');
+  if (window.EXPIRED) document.write('<style>body>*{display:none!important}body{background:#000}</style>');
+</script>
 <title>Sretan rođendan, Mia 🌹</title>
 <meta name="description" content="Buket cvijeća za Mijin rođendan.">
 <meta property="og:title" content="Sretan ti rođendan, Mia 🌹">
@@ -57,6 +63,7 @@
 
 <script type="module">
 import * as THREE from 'three';
+if (window.EXPIRED) throw new Error('expired');
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
