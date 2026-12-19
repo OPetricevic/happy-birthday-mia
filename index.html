@@ -4,72 +4,51 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Happy Birthday, Mia 🌹</title>
-<meta name="description" content="Roses for Mia's 32nd birthday.">
+<meta name="description" content="A bouquet of roses, coded for Mia's 32nd birthday.">
 <meta property="og:title" content="Happy 32nd Birthday, Mia 🌹">
-<meta property="og:description" content="Roses, just for you.">
-<meta property="og:image" content="https://images.unsplash.com/photo-1518709779341-56cf4535e94b?w=1200&q=80&auto=format&fit=crop">
-<link rel="preconnect" href="https://images.unsplash.com">
+<meta property="og:description" content="A bouquet of roses, grown in code just for you.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  html,body{height:100%;overflow:hidden;background:#0a0204;-webkit-tap-highlight-color:transparent}
-  body{cursor:pointer}
-
-  .photo{position:fixed;inset:-4%;background:#0a0204 url('https://images.unsplash.com/photo-1518709779341-56cf4535e94b?w=2400&q=85&auto=format') center 60%/cover no-repeat;
-         filter:blur(14px) brightness(.25) saturate(1.1);transform:scale(1.12);
-         animation:reveal 5s cubic-bezier(.2,.7,.2,1) forwards .3s, drift 40s ease-in-out infinite alternate 5.3s}
-  @keyframes reveal{to{filter:blur(0) brightness(.92) saturate(1.15);transform:scale(1.04)}}
-  @keyframes drift{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.1) translate(-1.2%,1%)}}
-
-  /* cinematic grading: darken top for the text, vignette edges, warm glow */
-  .shade{position:fixed;inset:0;pointer-events:none;
-         background:
-           linear-gradient(to bottom,rgba(8,0,3,.88) 0%,rgba(8,0,3,.55) 26%,rgba(8,0,3,0) 52%,rgba(8,0,3,0) 72%,rgba(8,0,3,.75) 100%),
-           radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 40%,rgba(0,0,0,.6) 100%)}
-  .warm{position:fixed;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:0;
-        background:radial-gradient(circle at 70% 30%,rgba(255,190,120,.55),rgba(255,120,80,0) 55%);
-        animation:fade 4s ease forwards 3s, glow 7s ease-in-out infinite alternate 7s}
-  @keyframes fade{to{opacity:1}}
-  @keyframes glow{from{opacity:1}to{opacity:.55}}
-
-  canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-
-  .msg{position:fixed;left:0;right:0;top:6vh;text-align:center;pointer-events:none;user-select:none;padding:0 18px;
+  html,body{height:100%;overflow:hidden;background:#0d0307;touch-action:none}
+  canvas{position:fixed;inset:0;display:block}
+  .shade{position:fixed;inset:0;pointer-events:none;z-index:1;
+         background:linear-gradient(to bottom,rgba(10,2,6,.7) 0%,rgba(10,2,6,.25) 25%,rgba(10,2,6,0) 45%),
+                    radial-gradient(ellipse at 50% 60%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%)}
+  .msg{position:fixed;z-index:2;left:0;right:0;top:5vh;text-align:center;pointer-events:none;user-select:none;padding:0 18px;
        font-family:'Cormorant Garamond',serif;color:#fff}
-  .hb{font-family:'Great Vibes',cursive;font-size:clamp(34px,6vw,76px);line-height:1.1;color:#fbe7d2;
-      text-shadow:0 2px 20px rgba(0,0,0,.8),0 0 30px rgba(255,170,120,.35);
-      opacity:0;animation:rise 2.4s ease forwards 2.2s}
-  .name{font-family:'Great Vibes',cursive;font-size:clamp(96px,18vw,210px);line-height:.95;margin-top:-.04em;
+  .hb{font-family:'Great Vibes',cursive;font-size:clamp(32px,5.6vw,72px);line-height:1.1;color:#fbe7d2;
+      text-shadow:0 2px 20px rgba(0,0,0,.8),0 0 30px rgba(255,170,120,.35);opacity:0;animation:rise 2.4s ease forwards 1.5s}
+  .name{font-family:'Great Vibes',cursive;font-size:clamp(90px,16vw,190px);line-height:.95;margin-top:-.04em;
         background:linear-gradient(100deg,#b8862f 0%,#f7e2a8 22%,#fff6dc 32%,#d9a94e 50%,#f7e2a8 70%,#b8862f 100%);
         background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
         filter:drop-shadow(0 3px 14px rgba(0,0,0,.85)) drop-shadow(0 0 26px rgba(255,200,120,.35));
-        opacity:0;animation:rise 2.6s ease forwards 3.4s, shine 7s linear infinite 3.4s}
-  .line{width:min(240px,50vw);height:1px;margin:.5em auto .6em;opacity:0;
-        background:linear-gradient(90deg,transparent,#e9c98a,transparent);animation:grow 2s ease forwards 5s}
-  .sub{font-size:clamp(14px,2vw,20px);letter-spacing:.5em;color:#f1d7b4;opacity:0;text-indent:.5em;
-       text-shadow:0 1px 10px rgba(0,0,0,.9);animation:rise 2s ease forwards 5.2s}
-  .wish{position:fixed;left:0;right:0;bottom:7vh;text-align:center;pointer-events:none;padding:0 22px;
-        font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(19px,2.8vw,30px);color:#fff1e4;
-        text-shadow:0 2px 16px rgba(0,0,0,.95);opacity:0;animation:rise 2.6s ease forwards 7.5s}
-  .credit{position:fixed;right:10px;bottom:6px;font:11px/1.4 'Cormorant Garamond',serif;color:rgba(255,255,255,.4);
-          opacity:0;animation:fade 2s ease forwards 10s}
-  .credit a{color:inherit}
-  .hint{position:fixed;left:0;right:0;bottom:calc(7vh - 30px);text-align:center;font:13px 'Cormorant Garamond',serif;
-        letter-spacing:.2em;color:rgba(255,235,220,.45);pointer-events:none;opacity:0;animation:fade 2s ease forwards 12s}
-
+        opacity:0;animation:rise 2.6s ease forwards 2.7s, shine 7s linear infinite 2.7s}
+  .line{width:min(240px,50vw);height:1px;margin:.45em auto .55em;opacity:0;
+        background:linear-gradient(90deg,transparent,#e9c98a,transparent);animation:grow 2s ease forwards 4.2s}
+  .sub{font-size:clamp(14px,2vw,20px);letter-spacing:.5em;text-indent:.5em;color:#f1d7b4;opacity:0;
+       text-shadow:0 1px 10px rgba(0,0,0,.9);animation:rise 2s ease forwards 4.4s}
+  .wish{position:fixed;z-index:2;left:0;right:0;bottom:6vh;text-align:center;pointer-events:none;padding:0 22px;
+        font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(19px,2.6vw,28px);color:#fff1e4;
+        text-shadow:0 2px 16px rgba(0,0,0,.95);opacity:0;animation:rise 2.6s ease forwards 8s}
+  .hint{position:fixed;z-index:2;left:0;right:0;bottom:calc(6vh - 28px);text-align:center;font:13px 'Cormorant Garamond',serif;
+        letter-spacing:.2em;color:rgba(255,235,220,.45);pointer-events:none;opacity:0;animation:fade 2s ease forwards 11s}
   @keyframes rise{from{opacity:0;transform:translateY(16px);filter:blur(6px)}to{opacity:1;transform:none}}
+  @keyframes fade{to{opacity:1}}
   @keyframes shine{to{background-position:-250% 0}}
   @keyframes grow{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
 </style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
 </head>
 <body>
-<div class="photo"></div>
 <div class="shade"></div>
-<div class="warm"></div>
-<canvas id="c"></canvas>
-
 <div class="msg">
   <div class="hb">Happy 32<sup style="font-size:.42em">nd</sup> Birthday</div>
   <div class="name">Mia</div>
@@ -77,149 +56,288 @@
   <div class="sub">20 · 12</div>
 </div>
 <div class="wish">May your year bloom as beautifully as you do.</div>
-<div class="hint">tap for more petals</div>
-<div class="credit">Photo: <a href="https://unsplash.com/@sid_pearce?utm_source=mia_birthday&utm_medium=referral" target="_blank" rel="noopener">Sidney Pearce</a> / <a href="https://unsplash.com/?utm_source=mia_birthday&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a></div>
+<div class="hint">drag to turn the bouquet</div>
 
-<script>
-(() => {
-const cvs = document.getElementById('c'), ctx = cvs.getContext('2d');
-let W, H, DPR;
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
 const rand = (a, b) => a + Math.random() * (b - a);
-const petals = [], sparks = [];
-const T0 = performance.now();
+const clamp = v => Math.max(0, Math.min(1, v));
+const ease = t => 1 - Math.pow(1 - t, 3);
+const mobile = Math.min(innerWidth, innerHeight) < 700;
 
-function resize() {
-  DPR = Math.min(devicePixelRatio || 1, 2);
-  W = innerWidth; H = innerHeight;
-  cvs.width = W * DPR; cvs.height = H * DPR;
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+// ---------- renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.82;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x12040a);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.25;
+
+const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.05, 80);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.enablePan = false; controls.enableZoom = false;
+controls.autoRotate = true; controls.autoRotateSpeed = 0.35;
+controls.minPolarAngle = 0.45; controls.maxPolarAngle = 1.2;
+function placeCamera() {
+  const a = innerWidth / innerHeight;
+  const d = Math.min(7.5, 0.95 / (Math.tan(17 * Math.PI / 180) * Math.min(a, 1.25)) + 0.5);
+  const elev = 0.66, ty = a < 0.8 ? 1.32 : 1.42;
+  controls.target.set(0, ty, 0);
+  camera.position.set(0, ty + Math.sin(elev) * d, Math.cos(elev) * d);
 }
-addEventListener('resize', resize); resize();
+placeCamera();
 
-// ----- rose petals: pre-render a few realistic petal sprites -----
-const SPRITES = [
-  ['#3d0008', '#8e0a1b', '#c8243a'],
-  ['#4a000c', '#a3122a', '#e0475c'],
-  ['#2e0006', '#760814', '#b51a2e'],
-  ['#50040f', '#b3172f', '#f06a7a'],
-].map(c => makePetalSprite(c));
+// ---------- lights ----------
+scene.add(new THREE.HemisphereLight(0xffe0ea, 0x1a0a08, 0.45));
+const key = new THREE.DirectionalLight(0xfff0e0, 2.1);
+key.position.set(1.8, 4, 2.2);
+key.castShadow = true;
+key.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
+Object.assign(key.shadow.camera, { left: -1.2, right: 1.2, top: 1.2, bottom: -1.2, near: 1, far: 8 });
+key.shadow.bias = -0.0003; key.shadow.normalBias = 0.015; key.shadow.radius = 5;
+key.target.position.set(0, 1.1, 0); scene.add(key, key.target);
+const rim1 = new THREE.DirectionalLight(0xff6f9a, 1.8); rim1.position.set(-2.5, 2.2, -2.5); scene.add(rim1);
+const rim2 = new THREE.DirectionalLight(0xffc89a, 1.4); rim2.position.set(2.6, 1.4, -2.2); scene.add(rim2);
+const fill = new THREE.PointLight(0xffa080, 1.6, 4, 1.5); fill.position.set(-0.8, 1.0, 1.6); scene.add(fill);
 
-function makePetalSprite([dark, mid, light]) {
-  const s = 128, c = document.createElement('canvas'); c.width = c.height = s;
-  const x = c.getContext('2d');
-  x.translate(s / 2, s * .92);
-  const L = s * .84, w = s * .42;
-  const path = () => {
-    x.beginPath();
-    x.moveTo(0, 0);
-    x.bezierCurveTo(w * .9, -L * .15, w * 1.15, -L * .7, w * .35, -L * .97);
-    x.quadraticCurveTo(0, -L * 1.03, -w * .35, -L * .97);
-    x.bezierCurveTo(-w * 1.15, -L * .7, -w * .9, -L * .15, 0, 0);
-  };
-  path();
-  const g = x.createRadialGradient(w * .15, -L * .55, 2, 0, -L * .45, L * .7);
-  g.addColorStop(0, light); g.addColorStop(.55, mid); g.addColorStop(1, dark);
-  x.fillStyle = g; x.fill();
-  // velvet sheen + darker base
-  x.save(); path(); x.clip();
-  const b = x.createLinearGradient(0, 0, 0, -L);
-  b.addColorStop(0, 'rgba(20,0,0,.55)'); b.addColorStop(.35, 'rgba(20,0,0,0)');
-  x.fillStyle = b; x.fillRect(-s, -s, s * 2, s * 2);
-  x.globalCompositeOperation = 'screen';
-  const sh = x.createRadialGradient(-w * .25, -L * .6, 0, -w * .25, -L * .6, w * .7);
-  sh.addColorStop(0, 'rgba(255,170,180,.35)'); sh.addColorStop(1, 'rgba(255,170,180,0)');
-  x.fillStyle = sh; x.fillRect(-s, -s, s * 2, s * 2);
-  x.globalCompositeOperation = 'source-over';
-  // fine veins
-  x.strokeStyle = 'rgba(30,0,5,.18)'; x.lineWidth = .8;
-  for (let i = -3; i <= 3; i++) {
-    x.beginPath(); x.moveTo(0, -L * .05);
-    x.quadraticCurveTo(i * w * .18, -L * .5, i * w * .26, -L * .92); x.stroke();
+// ---------- petal geometry (high detail, ruffled edges) ----------
+function petalGeo(cup, curl, wide, seed) {
+  const g = new THREE.PlaneGeometry(1, 1, 18, 26);
+  const p = g.attributes.position, col = [];
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i) + 0.5;
+    const prof = (0.32 + 0.68 * Math.min(1, y / 0.55)) * Math.sqrt(Math.max(0, 1 - Math.pow((y - 0.55) / 0.47, 4)));
+    const xn = x * 2, ax = Math.abs(xn);
+    let z = -cup * xn * xn * prof * 0.32;
+    z -= 0.1 * Math.sin(Math.PI * y) * cup;
+    z += curl * Math.pow(y, 3) * 0.4 + curl * 0.22 * xn * xn * Math.pow(y, 4);
+    // ruffle along the outer rim
+    const rim = Math.pow(Math.max(ax, (y - 0.6) / 0.4), 3);
+    z += 0.014 * Math.sin(xn * 7 + seed * 5 + y * 6) * rim * y;
+    // notch at the tip
+    const yy = y - 0.04 * Math.exp(-xn * xn * 30) * Math.pow(y, 6);
+    p.setXYZ(i, x * wide * prof, yy, z);
+    const b = 0.22 + 0.78 * Math.pow(y, 0.5);
+    const e = 1 - 0.28 * Math.pow(ax, 5) * y - 0.12 * Math.pow(Math.max(0, y - 0.85) / 0.15, 2);
+    col.push(b * e, b * e * 0.97, b * e * 0.97);
   }
-  // darker rim
-  path(); x.strokeStyle = 'rgba(25,0,4,.5)'; x.lineWidth = 1.5; x.stroke();
-  x.restore();
-  return c;
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  return g;
 }
-
-function addPetal(x, y, burst) {
-  const size = rand(18, 38) * (W < 600 ? .85 : 1);
-  petals.push({
-    x, y, size,
-    vx: burst ? rand(-2.5, 2.5) : rand(-.3, .5), vy: burst ? rand(-3, -.5) : rand(.5, 1.2),
-    rot: rand(0, 6.28), vr: rand(-.02, .02),
-    flip: rand(0, 6.28), vf: rand(.02, .05), tilt: rand(0, 6.28), vt: rand(.01, .03),
-    sway: rand(.5, 1.4), ph: rand(0, 6.28),
-    spr: SPRITES[(Math.random() * SPRITES.length) | 0],
-    depth: rand(.55, 1),
-  });
-}
-
-function addSpark(x, y, burst) {
-  sparks.push({
-    x, y, r: rand(1, 3.2), life: 0, max: rand(3, 7),
-    vx: burst ? rand(-1.2, 1.2) : rand(-.15, .15), vy: burst ? rand(-1.5, .3) : rand(-.35, -.05),
-    hue: rand(30, 48), tw: rand(2, 5),
-  });
-}
-
-// ----- loop -----
-function frame(now) {
-  const t = (now - T0) / 1000;
-  ctx.clearRect(0, 0, W, H);
-
-  // steady flow of petals after the reveal
-  if (t > 3 && petals.length < (W < 600 ? 28 : 48) && Math.random() < .08) addPetal(rand(-40, W + 40), -50, false);
-  if (t > 1.5 && sparks.length < 70 && Math.random() < .25) addSpark(rand(0, W), rand(H * .2, H), false);
-
-  // golden bokeh sparkles
-  ctx.globalCompositeOperation = 'lighter';
-  for (let i = sparks.length - 1; i >= 0; i--) {
-    const s = sparks[i];
-    s.life += 1 / 60; s.x += s.vx; s.y += s.vy; s.vx *= .995;
-    if (s.life > s.max) { sparks.splice(i, 1); continue; }
-    const a = Math.sin(Math.PI * s.life / s.max) * (.55 + .45 * Math.sin(t * s.tw + i));
-    const R = s.r * 6;
-    const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, R);
-    g.addColorStop(0, `hsla(${s.hue},100%,88%,${a})`);
-    g.addColorStop(.2, `hsla(${s.hue},100%,65%,${a * .5})`);
-    g.addColorStop(1, `hsla(${s.hue},100%,50%,0)`);
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, R, 0, 6.283); ctx.fill();
+const V = 3;
+const GEO = {
+  inner: Array.from({ length: V }, (_, i) => petalGeo(2.2, -0.35, 0.95, i)),
+  mid:   Array.from({ length: V }, (_, i) => petalGeo(1.35, 0.12, 1.05, i + 3)),
+  outer: Array.from({ length: V }, (_, i) => petalGeo(0.65, 0.5, 1.15, i + 6)),
+};
+const leafGeo = (() => {
+  const g = petalGeo(0.45, 0.2, 0.55, 9);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {           // serrated edge
+    const x = p.getX(i), y = p.getY(i);
+    if (Math.abs(x) > 0.01) p.setX(i, x * (1 + 0.06 * Math.sin(y * 60)));
   }
-  ctx.globalCompositeOperation = 'source-over';
-
-  // falling petals with a 3D tumble
-  petals.sort((a, b) => a.depth - b.depth);
-  for (let i = petals.length - 1; i >= 0; i--) {
-    const p = petals[i];
-    p.vy = Math.min(p.vy + .012, 1.3 * p.depth + .3);
-    p.vx *= .99;
-    p.x += p.vx + Math.sin(t * p.sway + p.ph) * .7 * p.depth;
-    p.y += p.vy * p.depth;
-    p.rot += p.vr; p.flip += p.vf; p.tilt += p.vt;
-    if (p.y > H + 60 || p.x < -100 || p.x > W + 100) { petals.splice(i, 1); continue; }
-    const sx = Math.cos(p.flip), sy = .55 + .45 * Math.abs(Math.cos(p.tilt));
-    const sz = p.size * p.depth;
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.rotate(p.rot);
-    ctx.scale(sx, sy);
-    ctx.globalAlpha = .55 + .45 * p.depth;
-    // soft shadow-ish darkening for backside
-    if (sx < 0) ctx.filter = 'brightness(.7)';
-    ctx.drawImage(p.spr, -sz / 2, -sz * .9, sz, sz);
-    ctx.restore();
-  }
-
-  requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
-
-addEventListener('pointerdown', e => {
-  for (let i = 0; i < 14; i++) addPetal(e.clientX + rand(-10, 10), e.clientY + rand(-10, 10), true);
-  for (let i = 0; i < 24; i++) addSpark(e.clientX, e.clientY, true);
-});
+  g.computeVertexNormals(); return g;
 })();
+const leafMat = new THREE.MeshPhysicalMaterial({ color: 0x2f6e2c, roughness: 0.38, clearcoat: 0.3, clearcoatRoughness: 0.5,
+  sheen: 0.4, sheenColor: 0x9fe09a, side: THREE.DoubleSide, vertexColors: true });
+const stemMat = new THREE.MeshStandardMaterial({ color: 0x2d5f27, roughness: 0.55 });
+
+const PALETTE = [
+  [0x9e0a22, 0xff5a6e], [0x7d0619, 0xff4a62], [0xb3102c, 0xff8095], [0x9e0a22, 0xff5a6e],
+  [0xd8466e, 0xffc2d2], [0xf2ded3, 0xffffff], [0xef9273, 0xffd6c2], [0xe9a3b6, 0xfff0f4],
+];
+
+// ---------- roses ----------
+const roses = [];
+function makeRose(pos, size, colors, delay) {
+  const [c, s] = colors;
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: c, vertexColors: true, roughness: 0.48, sheen: 1, sheenRoughness: 0.3,
+    sheenColor: new THREE.Color(s), side: THREE.DoubleSide,
+  });
+  const group = new THREE.Group(); scene.add(group);
+
+  // stem from below the frame up to the head
+  const top = pos.clone();
+  const base = new THREE.Vector3(pos.x * 0.25, -0.4, pos.z * 0.25);
+  const curve = new THREE.CatmullRomCurve3([base, base.clone().lerp(top, 0.55).add(new THREE.Vector3(rand(-.05, .05), 0, rand(-.05, .05))), top]);
+  const stem = new THREE.Mesh(new THREE.TubeGeometry(curve, 30, 0.013, 8), stemMat);
+  stem.castShadow = true; group.add(stem);
+
+  const head = new THREE.Group();
+  head.position.copy(top);
+  const out = new THREE.Vector3(pos.x, 0, pos.z);
+  head.rotation.set(out.z * 0.55, rand(0, 6.28), -out.x * 0.55);
+  group.add(head);
+
+  // leaves under the head
+  for (let i = 0; i < 3; i++) {
+    const pv = new THREE.Group();
+    pv.position.copy(curve.getPoint(rand(0.6, 0.85)));
+    pv.rotation.y = rand(0, 6.28);
+    const leaf = new THREE.Mesh(leafGeo, leafMat);
+    leaf.scale.setScalar(rand(0.16, 0.22)); leaf.rotation.x = rand(1.0, 1.35);
+    leaf.castShadow = true; leaf.receiveShadow = true;
+    pv.add(leaf); group.add(pv);
+  }
+  // sepals
+  for (let i = 0; i < 5; i++) {
+    const pv = new THREE.Group(); pv.rotation.y = i * 1.2566;
+    const sep = new THREE.Mesh(leafGeo, leafMat);
+    sep.scale.set(size * 0.3, size * 0.5, size * 0.3);
+    sep.position.set(0, -0.02, 0.012); sep.rotation.x = 2.05;
+    pv.add(sep); head.add(pv);
+  }
+
+  const petals = [];
+  const N = mobile ? 40 : 54;
+  for (let i = 0; i < N; i++) {
+    const t = i / (N - 1);
+    const set = t < 0.45 ? GEO.inner : t < 0.78 ? GEO.mid : GEO.outer;
+    const pivot = new THREE.Group(); pivot.rotation.y = i * 2.39996;
+    const m = new THREE.Mesh(set[(Math.random() * V) | 0], mat);
+    m.castShadow = true; m.receiveShadow = true;
+    const sc = (0.26 + 0.74 * Math.pow(t, 0.55)) * size;
+    m.scale.set(sc * rand(0.95, 1.08), sc * rand(0.95, 1.06), sc);
+    m.position.set(0, -0.08 * t * size, (0.003 + 0.07 * t) * size);
+    pivot.add(m); head.add(pivot);
+    petals.push({ m, tilt: 0.02 + 1.3 * Math.pow(t, 2.3) + rand(-0.04, 0.04), t });
+  }
+  roses.push({ group, head, petals, delay, phase: rand(0, 6.28) });
+}
+
+// arrange as a domed bouquet
+const COUNT = mobile ? 9 : 11;
+for (let i = 0; i < COUNT; i++) {
+  const r = i === 0 ? 0 : 0.62 * Math.sqrt(i / (COUNT - 1));
+  const a = i * 2.39996;
+  const x = Math.cos(a) * r, z = Math.sin(a) * r;
+  const y = 1.12 - r * r * 0.5 + rand(-0.03, 0.03);
+  const col = i === 0 ? PALETTE[0] : PALETTE[(Math.random() * PALETTE.length) | 0];
+  makeRose(new THREE.Vector3(x, y, z), rand(0.27, 0.32), col, 0.4 + i * 0.35);
+}
+
+// ---------- background bokeh ----------
+function glowTex(soft) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  if (soft) { g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(.6, 'rgba(255,255,255,.55)'); g.addColorStop(.75, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,0)'); }
+  else { g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.2, 'rgba(255,240,210,.6)'); g.addColorStop(1, 'rgba(255,200,150,0)'); }
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+const bokehTex = glowTex(true);
+const bokeh = [];
+for (let i = 0; i < 46; i++) {
+  const mat = new THREE.SpriteMaterial({
+    map: bokehTex, color: new THREE.Color().setHSL(rand(0.93, 1.08) % 1, rand(0.6, 0.9), rand(0.45, 0.65)),
+    transparent: true, opacity: rand(0.08, 0.22), depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+  const sp = new THREE.Sprite(mat);
+  const a = rand(0, 6.28), d = rand(4, 9);
+  sp.position.set(Math.cos(a) * d, rand(0.2, 4), Math.sin(a) * d);
+  sp.scale.setScalar(rand(0.5, 1.6));
+  sp.userData = { y: sp.position.y, p: rand(0, 6.28), o: mat.opacity };
+  scene.add(sp); bokeh.push(sp);
+}
+
+// ---------- floating gold sparkles ----------
+const SP = 90, spPos = new Float32Array(SP * 3), spSeed = [];
+for (let i = 0; i < SP; i++) spSeed.push({ r: rand(0.3, 1.6), a: rand(0, 6.28), y: rand(0.6, 2.2), s: rand(0.05, 0.2), p: rand(0, 6.28) });
+const spGeo = new THREE.BufferGeometry(); spGeo.setAttribute('position', new THREE.BufferAttribute(spPos, 3));
+const sparkles = new THREE.Points(spGeo, new THREE.PointsMaterial({
+  map: glowTex(false), color: 0xffd38a, size: 0.05, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+}));
+scene.add(sparkles);
+
+// ---------- falling petals ----------
+const falling = [];
+const fallMats = [PALETTE[0], PALETTE[4], PALETTE[5]].map(([c, s]) =>
+  new THREE.MeshPhysicalMaterial({ color: c, vertexColors: true, sheen: 1, sheenColor: s, roughness: 0.5, side: THREE.DoubleSide }));
+for (let i = 0; i < (mobile ? 10 : 18); i++) {
+  const m = new THREE.Mesh(GEO.mid[i % V], fallMats[i % 3]);
+  m.scale.setScalar(rand(0.06, 0.09));
+  m.position.set(rand(-1.6, 1.6), rand(1.5, 4.5), rand(-1.6, 1.6));
+  m.userData = { vy: rand(0.12, 0.25), sp: new THREE.Vector3(rand(-1, 1), rand(-1, 1), rand(-1, 1)), p: rand(0, 6.28) };
+  scene.add(m); falling.push(m);
+}
+
+// ---------- post processing ----------
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const focusDist = () => camera.position.distanceTo(controls.target) - 0.1;
+const bokehPass = new BokehPass(scene, camera, { focus: focusDist(), aperture: mobile ? 0.0012 : 0.002, maxblur: 0.007 });
+composer.addPass(bokehPass);
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.35, 0.7, 0.88);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+  placeCamera(); bokehPass.uniforms.focus.value = focusDist();
+});
+
+// ---------- animate ----------
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+
+  for (const r of roses) {
+    const b = ease(clamp((t - r.delay) / 5));
+    r.head.scale.setScalar(0.45 + 0.55 * b);
+    for (const p of r.petals) {
+      const open = p.tilt * (0.2 + 0.8 * b) * (1 - 0.3 * (1 - p.t) * (1 - b));
+      p.m.rotation.x = open + Math.sin(t * 0.7 + r.phase + p.t * 3) * 0.012 * b;
+    }
+    r.group.rotation.z = Math.sin(t * 0.5 + r.phase) * 0.008;
+    r.group.rotation.x = Math.sin(t * 0.4 + r.phase * 1.3) * 0.006;
+  }
+
+  for (const sp of bokeh) {
+    const u = sp.userData;
+    sp.position.y = u.y + Math.sin(t * 0.2 + u.p) * 0.25;
+    sp.material.opacity = u.o * (0.7 + 0.3 * Math.sin(t * 0.5 + u.p));
+  }
+
+  for (let i = 0; i < SP; i++) {
+    const s = spSeed[i], a = s.a + t * s.s;
+    spPos[i * 3] = Math.cos(a) * s.r;
+    spPos[i * 3 + 1] = s.y + Math.sin(t * 0.6 + s.p) * 0.15;
+    spPos[i * 3 + 2] = Math.sin(a) * s.r;
+  }
+  spGeo.attributes.position.needsUpdate = true;
+  sparkles.material.opacity = 0.6 + 0.4 * Math.sin(t * 1.7);
+
+  for (const m of falling) {
+    const u = m.userData;
+    m.position.y -= u.vy * dt;
+    m.position.x += Math.sin(t * 0.6 + u.p) * 0.1 * dt;
+    m.rotation.x += u.sp.x * dt; m.rotation.y += u.sp.y * dt; m.rotation.z += u.sp.z * dt;
+    if (m.position.y < -0.5) m.position.set(rand(-1.6, 1.6), rand(3, 4.5), rand(-1.6, 1.6));
+  }
+
+  controls.update();
+  composer.render();
+});
 </script>
 </body>
 </html>
